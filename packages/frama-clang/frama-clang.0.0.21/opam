@@ -1,0 +1,52 @@
+opam-version: "2.0"
+synopsis: "Frama-C plug-in based on Clang for parsing C++ files"
+description:
+  "This Frama-C plug-in parse C++ files that may contain ACSL++ annotations."
+maintainer: "Virgile.Prevosto@cea.fr"
+authors: "Virgile Prevosto"
+license: "LGPL-2.1-only"
+tags: ["formal specification" "C++" "plugins" "ACSL" "ACSL++"]
+homepage: "https://frama-c.com/frama-clang.html"
+bug-reports: "https://git.frama-c.com/pub/frama-clang/-/issues"
+depends: [
+  "dune" {>= "3.15"}
+  "frama-c" {>= "34.0~" & < "35.0~"}
+  "zarith" {>= "1.5"}
+  "camlp-streams"
+  "conf-libclang" {= "23"}
+  "conf-clang" {os-family = "debian" | os-family = "ubuntu"}
+  "conf-cmake"
+  "odoc" {with-doc}
+]
+build: [
+  ["dune" "subst"] {dev}
+  [
+    "env"
+    "OPAM_LLVM_CONFIG=%{conf-libclang:config}%"
+    "FCIRGEN_JOBS=%{jobs}%"
+    "dune"
+    "build"
+    "-p"
+    name
+    "-j"
+    jobs
+    "--promote-install-files=false"
+    "@install"
+    "@runtest" {with-test}
+    "@doc" {with-doc}
+  ]
+  ["dune" "install" "-p" name "--create-install-files" name]
+]
+dev-repo: "git+https://git.frama-c.com/pub/frama-clang.git"
+url {
+  src:
+    "https://git.frama-c.com/pub/frama-clang/-/archive/0.0.21/frama-clang-0.0.21.tar.bz2"
+  checksum: [
+    "md5=7c2604502d69c5f6d52047083b2fa495"
+    "sha512=0802298bdd278b64464389e2b1433d9cd3c719d856798b19a41d959d3956a27dab3285d90679ad0feccff76e95f915fb424b111c5195ee0dcd23ef5494df3c9d"
+  ]
+}
+x-ci-accept-failures: [
+  "debian-11" "ubuntu-20.04" "freebsd-14.3" "freebsd-15.1"
+]
+x-maintenance-intent: ["(latest)" "(latest-1)"]
